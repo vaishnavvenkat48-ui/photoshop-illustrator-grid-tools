@@ -10,8 +10,12 @@
 </p>
 
 <p align="center">
-  <b>Two scripts. Both apps. No install wizard.</b><br>
-  Build any layout grid in one click, draw isometric art on it, and copy any effect onto anything.
+  <b>One panel. Both apps. Twenty grids.</b><br>
+  Build any layout or golden grid that fits your canvas, draw isometric art on it, and copy any effect onto anything.
+</p>
+
+<p align="center">
+  <img src="assets/golden.svg" alt="A golden spiral drawing itself across Fibonacci rectangles, golden circles and diagonals" width="100%">
 </p>
 
 <p align="center">
