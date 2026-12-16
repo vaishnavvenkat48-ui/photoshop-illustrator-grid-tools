@@ -79,6 +79,13 @@ EP.ai = {
     remove: function (name) { EP.ai.doc().graphicStyles.getByName(name).remove(); }
 };
 
+// App-independent entry points (used by the GridMaker panel).
+EP.impl = function () { return /photoshop/i.test(app.name) ? EP.ps : EP.ai; };
+EP.names = function () { return EP.impl().names(); };
+EP.save = function (n) { EP.impl().save(n); };
+EP.apply = function (n, add) { EP.impl().apply(n, add); };
+EP.remove = function (n) { EP.impl().remove(n); };
+
 /* ---------- dialog ---------- */
 
 EP.ui = function () {

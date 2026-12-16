@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>GridMaker</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="logo"></span>GridMaker</div>
+    <button id="refresh" class="ghost" title="Read the active canvas again">⟳</button>
+  </header>
+  <div id="canvasInfo" class="canvas-info">No document open</div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="grid" class="on">Grids</button>
+    <button role="tab" data-tab="iso">Isometric</button>
+    <button role="tab" data-tab="fx">Effects</button>
+  </nav>
+
+  <!-- GRIDS -->
+  <section id="tab-grid" class="tab on">
+    <label class="field"><span>Preset</span>
+      <select id="preset"></select>
+    </label>
+    <label class="field"><span>Grid</span>
+      <select id="type"></select>
+    </label>
+
+    <div class="preview-wrap">
+      <svg id="preview" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="previewErr" class="preview-err" hidden></div>
+    </div>
+
+    <div id="fields" class="fields"></div>
+    <div id="checks" class="checks"></div>
+
+    <div class="row">
+      <div class="seg" id="output">
+        <button data-v="Guides" class="on">Guides</button>
+        <button data-v="Lines">Lines</button>
+      </div>
+      <label class="mini" title="Line width"><input id="lw" type="number" min="0.1" step="0.5" value="1"></label>
+      <label class="mini swatch" title="Line colour"><input id="color" type="color" value="#00aeef"></label>
+    </div>
+    <p id="hint" class="hint"></p>
+
+    <button id="create" class="primary">Create grid</button>
+    <div class="row two">
+      <button id="clear">Clear grids</button>
+      <button id="savePreset">Save preset</button>
+    </div>
+    <div id="saveRow" class="row inline-form" hidden>
+      <input id="presetName" type="text" placeholder="Preset name">
+      <button id="savePresetOk" class="primary small">Save</button>
+    </div>
+    <button id="deletePreset" class="link" hidden>Delete this preset</button>
+  </section>
+
+  <!-- ISOMETRIC -->
+  <section id="tab-iso" class="tab">
+    <label class="field"><span>Projection</span>
+      <select id="proj">
+        <option value="30">Isometric 30°</option>
+        <option value="26.565051177">Dimetric 2:1 (pixel art)</option>
+      </select>
+    </label>
+    <h3>Put flat art on a cube face</h3>
+    <p class="hint" id="projHint">Select the flat artwork, then pick a face.</p>
+    <div class="faces">
+      <button data-plane="Top" class="face"><svg viewBox="0 0 60 52"><polygon points="30,4 56,19 30,34 4,19" class="hi"/><polygon points="4,19 30,34 30,50 4,35"/><polygon points="30,34 56,19 56,35 30,50"/></svg>Top</button>
+      <button data-plane="Left" class="face"><svg viewBox="0 0 60 52"><polygon points="30,4 56,19 30,34 4,19"/><polygon points="4,19 30,34 30,50 4,35" class="hi"/><polygon points="30,34 56,19 56,35 30,50"/></svg>Left</button>
+      <button data-plane="Right" class="face"><svg viewBox="0 0 60 52"><polygon points="30,4 56,19 30,34 4,19"/><polygon points="4,19 30,34 30,50 4,35"/><polygon points="30,34 56,19 56,35 30,50" class="hi"/></svg>Right</button>
+    </div>
+    <h3>Draw a box</h3>
+    <div class="fields three">
+      <label class="field"><span>Width</span><input id="bw" type="number" min="1" value="100"></label>
+      <label class="field"><span>Depth</span><input id="bd" type="number" min="1" value="100"></label>
+      <label class="field"><span>Height</span><input id="bh" type="number" min="1" value="100"></label>
+    </div>
+    <div class="row">
+      <label class="mini swatch wide" title="Box colour"><input id="bcolor" type="color" value="#4a90e2"></label>
+      <button id="box" class="primary grow">Draw box</button>
+    </div>
+  </section>
+
+  <!-- EFFECTS -->
+  <section id="tab-fx" class="tab">
+    <p class="hint" id="fxHint">Select one layer with effects, then save it. Select others and apply.</p>
+    <select id="styles" size="9" class="list"></select>
+    <div class="row inline-form">
+      <input id="fxName" type="text" placeholder="New preset name">
+      <button id="fxSave" class="small">Save</button>
+    </div>
+    <label class="check" id="fxAddWrap"><input id="fxAdd" type="checkbox"> Add on top of the existing look</label>
+    <button id="fxApply" class="primary">Apply to selection</button>
+    <button id="fxDelete" class="link">Delete selected preset</button>
+  </section>
+
+  <footer id="status" class="status"></footer>
+
+  <script src="jsx/GridMaker.jsx"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

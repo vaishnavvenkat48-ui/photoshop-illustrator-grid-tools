@@ -21,9 +21,12 @@ const specs = {
   'Square grid': { size: 20 },
   'Rule of thirds': {}, 'Golden ratio (phi grid)': {}, 'Harmonic armature (diagonals)': {},
   'Isometric (30 deg)': { size: 22 }, 'Dimetric 2:1 (pixel art)': { size: 14 },
-  'Custom axonometric': { size: 22, angle: 15 }
+  'Custom axonometric': { size: 22, angle: 15 },
+  'Hierarchical grid': { colRatios: '1,2,3,5,8', rowRatios: '1,2,3,5', gutter: 0, margin: 0 },
+  'Radial grid': { rows: 5, cols: 12 }
 };
-const slug = t => t.toLowerCase().replace(/\(.*?\)/g, '').trim().replace(/[^a-z0-9]+/g, '-');
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+fs.rmSync(path.join(out, 'grids'), { recursive: true, force: true }); fs.mkdirSync(path.join(out, 'grids'));
 function cells(t, s) {   // tinted column/row areas, like a layout overlay
   const r = [];
   const cx = (t == 'Column grid' || t == 'Modular grid') ? GM.edges(W, s.cols, s.gutter, s.margin)
@@ -37,13 +40,18 @@ for (const t of GM.TYPES) {
   const s = GM.merge(Object.assign({ type: t }, specs[t])), r = GM.build(s, W, H);
   let body = '';
   if (/Column|Row|Modular|Manuscript/.test(t)) body += cells(t, s);
-  if (/Golden/.test(t)) { // golden spiral hint: quarter arcs in the phi rectangles
+  if (/Golden ratio/.test(t))
     body += `<rect x="${f(W * 0.382)}" y="0" width="${f(W * 0.618)}" height="${H}" fill="${ACC}" fill-opacity="0.1"/>`;
+  const gold = /Golden (spiral|circles|composite)|Fibonacci/.test(t), lineCol = gold ? '#C9A45C' : ACC2;
+  for (const cv of r.curves) {
+    let d = `M${f(cv[0][0][0])} ${f(cv[0][0][1])}`;
+    for (const c of cv) d += `C${f(c[1][0])} ${f(c[1][1])} ${f(c[2][0])} ${f(c[2][1])} ${f(c[3][0])} ${f(c[3][1])}`;
+    body += `<path d="${d}" fill="none" stroke="${gold ? '#F2C46D' : ACC2}" stroke-width="1.4" stroke-opacity="0.95"/>`;
   }
   if (/thirds/.test(t)) for (const x of [W / 3, 2 * W / 3]) for (const y of [H / 3, 2 * H / 3])
     body += `<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="none" stroke="${ACC2}" stroke-width="1.5"/>`;
   const axo = /Iso|Dim|axo/.test(t);
-  for (const l of r.lines) body += seg(l, axo ? '#5B6B86' : ACC2, 1, axo ? 0.55 : 0.85);
+  for (const l of r.lines) body += seg(l, axo ? '#5B6B86' : lineCol, 1, axo ? 0.55 : 0.85);
   for (const g of r.guides) body += seg(g[0] == 'v' ? [g[1], 0, g[1], H] : [0, g[1], W, g[1]], ACC, 1, 0.75);
   if (axo) { // a small box sitting on the lattice shows what the grid is for
     const deg = GM.axoAngle(s), tn = Math.tan(deg * Math.PI / 180), L = s.size / (2 * Math.sin(deg * Math.PI / 180));
@@ -93,7 +101,7 @@ for (const t of GM.TYPES) {
  <g ${FONT} font-size="17" font-weight="600">
   <rect x="76" y="292" width="124" height="38" rx="19" fill="#31A8FF" fill-opacity="0.14" stroke="#31A8FF" stroke-opacity="0.5"/><text x="138" y="317" text-anchor="middle" fill="#7CC7FF">Photoshop</text>
   <rect x="212" y="292" width="124" height="38" rx="19" fill="#FF9A00" fill-opacity="0.14" stroke="#FF9A00" stroke-opacity="0.5"/><text x="274" y="317" text-anchor="middle" fill="#FFC266">Illustrator</text>
-  <rect x="348" y="292" width="112" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.18"/><text x="404" y="317" text-anchor="middle" fill="${TXT}">12 grids</text>
+  <rect x="348" y="292" width="112" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.18"/><text x="404" y="317" text-anchor="middle" fill="${TXT}">20 grids</text>
  </g>
 </g></svg>`);
 }

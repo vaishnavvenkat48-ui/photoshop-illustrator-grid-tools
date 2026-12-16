@@ -36,7 +36,48 @@ near(Math.tan(Math.PI / 6) * xv, -Math.tan(Math.PI / 6) * xv + 20, 'crossing');
 assert(r.lines.some(l => Math.abs(l[0] - xv) < 1e-6 && Math.abs(l[2] - xv) < 1e-6), 'vertical at crossing');
 
 // Every type builds without error
-for (const t of GM.TYPES) { const o = GM.build(GM.merge({ type: t }), W, H); assert(o.guides.length + o.lines.length > 0, t); }
+for (const t of GM.TYPES) { const o = GM.build(GM.merge({ type: t }), W, H); assert(o.guides.length + o.lines.length + o.curves.length > 0, t); }
 r = GM.build(GM.merge({ type: 'Harmonic armature (diagonals)' }), W, H); assert.strictEqual(r.lines.length, 6);
 assert.strictEqual(GM.shade('808080', -0.5), '404040');
+// Every grid fits the canvas: landscape and portrait, stretched and golden-proportioned, mirrored
+for (const [cw, ch] of [[1000, 600], [600, 1000], [800, 800]]) for (const keepRatio of [false, true]) for (const flip of [false, true]) {
+  for (const t of GM.TYPES) {
+    const o = GM.build(GM.merge({ type: t, keepRatio, flipH: flip, flipV: flip }), cw, ch);
+    const pts = [];
+    o.lines.forEach(l => pts.push([l[0], l[1]], [l[2], l[3]]));
+    o.curves.forEach(c => c.forEach(q => pts.push(q[0], q[3], GM.bez(q, 0.5))));
+    o.guides.forEach(g => assert(g[1] >= -1e-6 && g[1] <= (g[0] == 'v' ? cw : ch) + 1e-6, t + ' guide inside'));
+    for (const p of pts) assert(p[0] > -1e-6 && p[0] < cw + 1e-6 && p[1] > -1e-6 && p[1] < ch + 1e-6, `${t} ${cw}x${ch} point inside: ${p}`);
+  }
+}
+// Golden spiral: one continuous curve that spans the whole canvas when stretched
+{
+  const o = GM.build(GM.merge({ type: 'Golden spiral (curve only)' }), 1000, 600), sp = o.curves[0];
+  for (let i = 1; i < sp.length; i++) { near(sp[i][0][0], sp[i - 1][3][0], 'spiral joins x'); near(sp[i][0][1], sp[i - 1][3][1], 'spiral joins y'); }
+  near(sp[0][0][0], 0, 'spiral starts at left edge'); near(sp[0][0][1], 600, 'spiral starts at bottom');
+  near(sp[1][0][1], 0, 'spiral touches top edge');
+  // keep ratio: frame is 1.618:1, centred
+  const k = GM.build(GM.merge({ type: 'Fibonacci rectangles', keepRatio: true }), 1000, 1000);
+  near(k.lines[0][1], (1000 - 1000 / GM.PHI) / 2, 'golden frame centred vertically');
+}
+// Hierarchical: ratios 1,2,3,5,8 split the width proportionally (the Fibonacci progression grid)
+{
+  const e = GM.ratioEdges(1900, '1,2,3,5,8', 0, 0);
+  near(e[1], 100, 'first cell'); near(e[3], 300, 'second cell'); near(e[9], 1900, 'fills the canvas');
+  const g = GM.build(GM.merge({ type: 'Hierarchical grid', colRatios: '1,3', rowRatios: '', gutter: 20, margin: 40 }), 1000, 600);
+  assert.deepStrictEqual(g.guides.filter(x => x[0] == 'v').map(x => x[1]), [40, 265, 285, 960]);   // 900 usable split 1:3 -> 225 + 675
+  assert.throws(() => GM.ratioEdges(100, '1,-2', 0, 0));
+}
+// Radial: rings centred, outermost touches the shorter side
+{
+  const r = GM.build(GM.merge({ type: 'Radial grid', rows: 4, cols: 8 }), 1000, 600);
+  assert.strictEqual(r.curves.length, 4); assert.strictEqual(r.lines.length, 8);
+  near(r.curves[3][0][0][0], 500 + 300, 'outer ring radius');
+}
+// Rule of triangles: perpendicular feet lie on the diagonal at right angles
+{
+  const t = GM.build(GM.merge({ type: 'Rule of triangles' }), 1000, 600).lines;
+  const d = [1000, 600], v = [t[1][2] - t[1][0], t[1][3] - t[1][1]];
+  near(d[0] * v[0] + d[1] * v[1], 0, 'perpendicular');
+}
 console.log('all math checks passed');

@@ -16,6 +16,7 @@
 
 <p align="center">
   <a href="../../releases/latest"><b>⬇ Download</b></a> &nbsp;·&nbsp;
+  <a href="#-the-panel">Panel</a> &nbsp;·&nbsp;
   <a href="#-the-grids">Grids</a> &nbsp;·&nbsp;
   <a href="#-isometric-drawing">Isometric</a> &nbsp;·&nbsp;
   <a href="#-effect-presets">Effect presets</a> &nbsp;·&nbsp;
@@ -24,35 +25,88 @@
 
 ---
 
+## ▣ The panel
+
+<table><tr>
+<td width="46%"><img src="assets/panel.png" alt="The GridMaker panel showing a live preview of the golden composite grid"></td>
+<td>
+
+A dockable panel for **Photoshop and Illustrator** under **Window › Extensions › GridMaker**. It stays open while you work.
+
+- **Live preview** in the exact shape of your canvas or artboard. What you see is what gets drawn.
+- **20 grids** in four groups, each showing only the settings it uses.
+- **Presets:** start from a built-in preset or save your own, in one click.
+- **Three tabs:** Grids, Isometric drawing and Effect presets.
+- **Clear grids** removes everything GridMaker drew.
+- **Fits the canvas:** every grid is computed from the active canvas (Photoshop) or artboard (Illustrator), landscape or portrait.
+
+Prefer menus? The same tools also run as plain scripts from **File › Scripts**.
+
+</td></tr></table>
+
 ## ▦ The grids
 
-`GridMaker.jsx` builds 12 grid systems on the active canvas, as **guides** or as a **lines layer**. Every picture below was drawn by the script's own geometry code.
+Each grid can be created as **guides** or as a **lines layer**. Every picture below was drawn by GridMaker's own geometry code.
+
+#### Layout
 
 <table>
   <tr>
-    <td width="33%" align="center"><img src="assets/grids/column-grid.svg" alt="Column grid"><br><b>Column</b><br><sub>Web, magazines, posters</sub></td>
-    <td width="33%" align="center"><img src="assets/grids/row-grid.svg" alt="Row grid"><br><b>Row</b><br><sub>Bands, slides, timelines</sub></td>
-    <td width="33%" align="center"><img src="assets/grids/modular-grid.svg" alt="Modular grid"><br><b>Modular</b><br><sub>Dashboards, catalogues</sub></td>
+    <td width="25%" align="center"><img src="assets/grids/column-grid.svg" alt="Column grid"><br><b>Column</b><br><sub>Web, magazines</sub></td>
+    <td width="25%" align="center"><img src="assets/grids/modular-grid.svg" alt="Modular grid"><br><b>Modular</b><br><sub>Dashboards, catalogues</sub></td>
+    <td width="25%" align="center"><img src="assets/grids/hierarchical-grid.svg" alt="Hierarchical grid"><br><b>Hierarchical</b><br><sub>Any ratios, e.g. 1,2,3,5,8</sub></td>
+    <td width="25%" align="center"><img src="assets/grids/row-grid.svg" alt="Row grid"><br><b>Row</b><br><sub>Bands, slides</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="assets/grids/manuscript.svg" alt="Manuscript grid"><br><b>Manuscript</b><br><sub>Books, long-form text</sub></td>
-    <td align="center"><img src="assets/grids/baseline-grid.svg" alt="Baseline grid"><br><b>Baseline</b><br><sub>Typographic rhythm</sub></td>
-    <td align="center"><img src="assets/grids/square-grid.svg" alt="Square grid"><br><b>Square</b><br><sub>8-pt UI, icons, pixels</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="assets/grids/rule-of-thirds.svg" alt="Rule of thirds"><br><b>Rule of thirds</b><br><sub>Photo composition</sub></td>
-    <td align="center"><img src="assets/grids/golden-ratio.svg" alt="Golden ratio grid"><br><b>Golden ratio</b><br><sub>0.382 / 0.618 split</sub></td>
-    <td align="center"><img src="assets/grids/harmonic-armature.svg" alt="Harmonic armature"><br><b>Harmonic armature</b><br><sub>Dynamic diagonals</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="assets/grids/isometric.svg" alt="Isometric grid"><br><b>Isometric 30°</b><br><sub>Isometric illustration</sub></td>
-    <td align="center"><img src="assets/grids/dimetric-2-1.svg" alt="Dimetric 2:1 grid"><br><b>Dimetric 2:1</b><br><sub>Pixel-art tiles</sub></td>
-    <td align="center"><img src="assets/grids/custom-axonometric.svg" alt="Custom axonometric grid"><br><b>Custom axonometric</b><br><sub>Any angle you like</sub></td>
+    <td align="center"><img src="assets/grids/manuscript-single-column.svg" alt="Manuscript grid"><br><b>Manuscript</b><br><sub>Books, long text</sub></td>
+    <td align="center"><img src="assets/grids/baseline-grid.svg" alt="Baseline grid"><br><b>Baseline</b><br><sub>Type rhythm</sub></td>
+    <td align="center"><img src="assets/grids/square-grid.svg" alt="Square grid"><br><b>Square</b><br><sub>8-pt UI, icons</sub></td>
+    <td></td>
   </tr>
 </table>
 
-- **💾 Saved presets:** keep any setup under a name and reuse it in every document. Seven ready-made presets are built in, among them *12-column web*, *Baseline 8*, *Isometric 20* and *Pixel art 2:1*.
-- **🧲 Snap-ready guides:** Illustrator gets real guides even for angled grids; turn on Smart Guides to snap to their crossings. Photoshop guides can only be straight, so angled grids are drawn as lines on their own layer.
+#### Composition
+
+<table>
+  <tr>
+    <td width="25%" align="center"><img src="assets/grids/rule-of-thirds.svg" alt="Rule of thirds"><br><b>Rule of thirds</b></td>
+    <td width="25%" align="center"><img src="assets/grids/golden-ratio-phi-grid.svg" alt="Phi grid"><br><b>Phi grid</b></td>
+    <td width="25%" align="center"><img src="assets/grids/rule-of-triangles.svg" alt="Rule of triangles"><br><b>Rule of triangles</b></td>
+    <td width="25%" align="center"><img src="assets/grids/harmonic-armature-diagonals.svg" alt="Harmonic armature"><br><b>Harmonic armature</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/grids/radial-grid.svg" alt="Radial grid"><br><b>Radial</b><br><sub>Logos, badges, mandalas</sub></td>
+    <td></td><td></td><td></td>
+  </tr>
+</table>
+
+#### Golden & abstract
+
+<table>
+  <tr>
+    <td width="25%" align="center"><img src="assets/grids/golden-spiral.svg" alt="Golden spiral"><br><b>Golden spiral</b></td>
+    <td width="25%" align="center"><img src="assets/grids/golden-spiral-curve-only.svg" alt="Golden spiral curve"><br><b>Spiral only</b></td>
+    <td width="25%" align="center"><img src="assets/grids/fibonacci-rectangles.svg" alt="Fibonacci rectangles"><br><b>Fibonacci rectangles</b></td>
+    <td width="25%" align="center"><img src="assets/grids/golden-circles.svg" alt="Golden circles"><br><b>Golden circles</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/grids/golden-composite.svg" alt="Golden composite"><br><b>Golden composite</b></td>
+    <td colspan="3"><sub>Golden grids stretch to fill the canvas by default. Tick <b>Keep golden ratio</b> for a true 1.618 frame, centred. Use <b>Flip</b> to put the spiral's eye where your subject is. On portrait canvases they turn upright automatically. In Illustrator the spirals and circles are real Bézier curves.</sub></td>
+  </tr>
+</table>
+
+#### Isometric
+
+<table>
+  <tr>
+    <td width="33%" align="center"><img src="assets/grids/isometric-30-deg.svg" alt="Isometric grid"><br><b>Isometric 30°</b></td>
+    <td width="33%" align="center"><img src="assets/grids/dimetric-2-1-pixel-art.svg" alt="Dimetric 2:1 grid"><br><b>Dimetric 2:1</b><br><sub>Pixel-art tiles</sub></td>
+    <td width="33%" align="center"><img src="assets/grids/custom-axonometric.svg" alt="Custom axonometric grid"><br><b>Custom axonometric</b><br><sub>Any angle</sub></td>
+  </tr>
+</table>
+
+- **💾 Presets:** ten are built in, among them *Fibonacci progression*, *Sidebar + content*, *Golden spiral*, *Isometric 20* and *Pixel art 2:1*. Save your own and they appear in every document.
+- **🧲 Snap-ready guides:** in Illustrator even angled and curved grids become real guides; turn on Smart Guides to snap to them. Photoshop guides can only be straight, so angled and curved parts go on a "Grid" layer.
 - **↩ One undo:** each grid is a single History step in Photoshop.
 
 ## ◆ Isometric drawing
@@ -86,6 +140,26 @@ Both tools work in **Isometric 30°** or **Dimetric 2:1**, so they line up with 
 
 ## ⬇ Install
 
+### The panel (recommended)
+
+Download **`GridMaker-panel.zip`** from the **[latest release](../../releases/latest)** and unzip it.
+
+- **Windows:** right-click `install.ps1` › *Run with PowerShell*. Or run:
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File install.ps1
+  ```
+- **macOS:** copy the `com.gridmaker.panel` folder to `~/Library/Application Support/Adobe/CEP/extensions/`, then run:
+  ```sh
+  for v in 9 10 11 12 13; do defaults write com.adobe.CSXS.$v PlayerDebugMode 1; done
+  ```
+
+Restart Photoshop or Illustrator, then open **Window › Extensions › GridMaker**. In newer Photoshop versions this menu is **Window › Extensions (legacy)**.
+
+> [!NOTE]
+> The panel isn't signed through Adobe's marketplace, so the installer turns on `PlayerDebugMode`, Adobe's documented switch for loading unsigned panels. It applies to every CEP panel on your account, not only GridMaker.
+
+### Just the scripts
+
 1. Download `GridMaker.jsx` and `EffectPresets.jsx` from the **[latest release](../../releases/latest)**.
 2. Copy both files into each app's Scripts folder:
 
@@ -104,18 +178,20 @@ Both tools work in **Isometric 30°** or **Dimetric 2:1**, so they line up with 
 > - **Illustrator:** record an Action, use *Insert Menu Item* to add the script, then give the Action an F-key.
 
 > [!NOTE]
-> These are ExtendScript scripts rather than CEP/UXP panels, which is why installing is just copying two files. The dialog closes after each action; run the script again (or use your shortcut) for the next one. If the app is under `C:\Program Files`, you need administrator rights to copy there.
+> The script dialogs close after each action; the panel stays open. If the app is under `C:\Program Files`, you need administrator rights to copy scripts there.
 
 ## 🛠 For contributors
 
 ```text
-GridMaker.jsx                  grids, presets, isometric tools (Photoshop + Illustrator)
+GridMaker.jsx                  grids, presets, isometric tools + GM.api used by the panel
 EffectPresets.jsx              effect presets (Photoshop + Illustrator)
-tests/geometry.test.js         node tests/geometry.test.js: checks the grid and projection math
+panel/                         CEP panel: manifest, HTML/CSS/JS UI, host.jsx loader
+install.ps1                    installs the panel (Windows)
+tests/geometry.test.js         node tests/geometry.test.js: checks grid math and that every grid fits the canvas
 tools/make-readme-art.js       node tools/make-readme-art.js: redraws every image in assets/
 ```
 
-The geometry in `GridMaker.jsx` uses no Adobe calls, so the tests and the README artwork both run on plain Node.js.
+The geometry in `GridMaker.jsx` uses no Adobe calls. The same file runs the panel's live preview, the tests and the README artwork.
 
 ## License
 

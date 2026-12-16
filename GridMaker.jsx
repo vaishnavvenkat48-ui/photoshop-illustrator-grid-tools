@@ -5,39 +5,63 @@
 
 var GM = {};
 
-GM.TYPES = [
-    'Column grid', 'Row grid', 'Modular grid', 'Manuscript (single column)', 'Baseline grid',
-    'Square grid', 'Rule of thirds', 'Golden ratio (phi grid)', 'Harmonic armature (diagonals)',
-    'Isometric (30 deg)', 'Dimetric 2:1 (pixel art)', 'Custom axonometric'
+GM.GROUPS = [
+    ['Layout', ['Column grid', 'Row grid', 'Modular grid', 'Hierarchical grid', 'Manuscript (single column)', 'Baseline grid', 'Square grid']],
+    ['Composition', ['Rule of thirds', 'Golden ratio (phi grid)', 'Harmonic armature (diagonals)', 'Rule of triangles', 'Radial grid']],
+    ['Golden & abstract', ['Golden spiral', 'Golden spiral (curve only)', 'Fibonacci rectangles', 'Golden circles', 'Golden composite']],
+    ['Isometric', ['Isometric (30 deg)', 'Dimetric 2:1 (pixel art)', 'Custom axonometric']]
 ];
+GM.TYPES = [];
+(function () { for (var i = 0; i < GM.GROUPS.length; i++) GM.TYPES = GM.TYPES.concat(GM.GROUPS[i][1]); })();
 
-// Which number fields each grid type uses; the rest are greyed out in the dialog.
+// Which settings each grid type uses; the rest are greyed out.
+GM.FLIP = ['keepRatio', 'flipH', 'flipV'];
 GM.USES = {
     'Column grid': ['cols', 'gutter', 'margin'],
     'Row grid': ['rows', 'gutter', 'margin'],
     'Modular grid': ['cols', 'rows', 'gutter', 'margin'],
+    'Hierarchical grid': ['colRatios', 'rowRatios', 'gutter', 'margin'],
     'Manuscript (single column)': ['margin'],
     'Baseline grid': ['size', 'margin'],
     'Square grid': ['size'],
     'Rule of thirds': [],
     'Golden ratio (phi grid)': [],
     'Harmonic armature (diagonals)': [],
-    'Isometric (30 deg)': ['size'],
-    'Dimetric 2:1 (pixel art)': ['size'],
-    'Custom axonometric': ['size', 'angle']
+    'Rule of triangles': ['flipH', 'flipV'],
+    'Radial grid': ['rows', 'cols'],
+    'Golden spiral': GM.FLIP, 'Golden spiral (curve only)': GM.FLIP, 'Fibonacci rectangles': GM.FLIP,
+    'Golden circles': GM.FLIP, 'Golden composite': GM.FLIP,
+    'Isometric (30 deg)': ['size', 'verticals'],
+    'Dimetric 2:1 (pixel art)': ['size', 'verticals'],
+    'Custom axonometric': ['size', 'angle', 'verticals']
+};
+GM.LABELS = {   // field names that read differently per type
+    'Radial grid': { rows: 'Rings', cols: 'Spokes' },
+    'Baseline grid': { size: 'Line spacing', margin: 'Top offset' },
+    'Square grid': { size: 'Cell size' }
 };
 
 GM.DEFAULTS = { type: 'Column grid', cols: 12, rows: 6, gutter: 20, margin: 40, size: 20, angle: 30,
-                lw: 1, color: '00AEEF', output: 'Guides', verticals: true };
+                colRatios: '1,2,3,5,8', rowRatios: '1,2,3,5,8',
+                lw: 1, color: '00AEEF', output: 'Guides', verticals: true, keepRatio: false, flipH: false, flipV: false };
 
 GM.BUILTIN = {
     '12-column web': { type: 'Column grid', cols: 12, gutter: 24, margin: 80 },
     '6 x 4 modular': { type: 'Modular grid', cols: 6, rows: 4, gutter: 20, margin: 40 },
+    'Fibonacci progression': { type: 'Hierarchical grid', colRatios: '1,2,3,5,8', rowRatios: '1,2,3,5,8', gutter: 0, margin: 0 },
+    'Sidebar + content (hierarchical)': { type: 'Hierarchical grid', colRatios: '1,3', rowRatios: '1,6,1', gutter: 20, margin: 40 },
     'Baseline 8': { type: 'Baseline grid', size: 8, margin: 0 },
     'Rule of thirds': { type: 'Rule of thirds' },
-    'Golden ratio': { type: 'Golden ratio (phi grid)' },
+    'Golden spiral': { type: 'Golden spiral', output: 'Lines', color: '888888' },
+    'Golden composite': { type: 'Golden composite', output: 'Lines', color: '888888' },
     'Isometric 20': { type: 'Isometric (30 deg)', size: 20, output: 'Lines', color: 'C8C8C8' },
     'Pixel art 2:1, 32 px tile': { type: 'Dimetric 2:1 (pixel art)', size: 16, output: 'Lines', color: 'C8C8C8' }
+};
+
+GM.uses = function (type, key) {
+    var u = GM.USES[type] || [], i;
+    for (i = 0; i < u.length; i++) if (u[i] == key) return true;
+    return false;
 };
 
 GM.MAX_LINES = 3000;
@@ -89,15 +113,131 @@ GM.family = function (nx, ny, step, W, H, out) {
     }
 };
 
+// Edges of cells whose widths follow ratios like "1,2,3,5,8" (hierarchical grids).
+GM.ratioEdges = function (total, ratios, gutter, margin) {
+    var r = String(ratios).split(/[\s,;]+/), w = [], sum = 0, i, e = [], a;
+    for (i = 0; i < r.length; i++) if (r[i] !== '') {
+        var v = parseFloat(r[i]);
+        if (!(v > 0)) throw new Error('Ratios must be positive numbers like 1,2,3,5,8.');
+        w.push(v); sum += v;
+    }
+    if (!w.length) return null;
+    var avail = total - 2 * margin - (w.length - 1) * gutter;
+    if (!(avail > 0)) throw new Error('Grid does not fit: lower the gutter or margin.');
+    a = margin;
+    for (i = 0; i < w.length; i++) { e.push(a, a + avail * w[i] / sum); a += avail * w[i] / sum + gutter; }
+    return e;
+};
+
+GM.PHI = (1 + Math.sqrt(5)) / 2;
+GM.K = 0.5522847498;   // cubic Bezier handle length for a quarter circle
+
+// Quarter arc from S to E around centre C, as one cubic [p0, c1, c2, p3].
+GM.quarter = function (S, E, C) {
+    var k = GM.K;
+    return [S, [S[0] + k * (E[0] - C[0]), S[1] + k * (E[1] - C[1])], [E[0] + k * (S[0] - C[0]), E[1] + k * (S[1] - C[1])], E];
+};
+GM.circle = function (cx, cy, r) {
+    var p = [[cx + r, cy], [cx, cy + r], [cx - r, cy], [cx, cy - r]], C = [cx, cy], out = [], i;
+    for (i = 0; i < 4; i++) out.push(GM.quarter(p[i], p[(i + 1) % 4], C));
+    return out;
+};
+
+// Squares cut from a PHI x 1 golden rectangle, spiralling inward: left, top, right, bottom...
+GM.goldenTiles = function (n) {
+    var x = 0, y = 0, w = GM.PHI, h = 1, out = [], i, d, s, sq;
+    for (i = 0; i < n; i++) {
+        d = i % 4;
+        if (d == 0) { s = h; sq = [x, y, s]; x += s; w -= s; }
+        else if (d == 1) { s = w; sq = [x, y, s]; y += s; h -= s; }
+        else if (d == 2) { s = h; sq = [x + w - s, y, s]; w -= s; }
+        else { s = w; sq = [x, y + h - s, s]; h -= s; }
+        out.push({ d: d, sq: sq, rest: [x, y, w, h] });
+    }
+    return out;
+};
+
+// Golden family, drawn in a PHI x 1 frame, then mapped onto the canvas (see GM.frameMap).
+GM.golden = function (t, s, map, L, CV) {
+    var tiles = GM.goldenTiles(t == 'Golden circles' ? 7 : 11), i, q, x, y, z, d, P = GM.PHI;
+    var wantRect = t != 'Golden spiral (curve only)', wantSpiral = t != 'Fibonacci rectangles' && t != 'Golden circles';
+    var wantCircles = t == 'Golden circles' || t == 'Golden composite', spiral = [];
+    function seg(a, b, c, e) { var p = map(a, b), r = map(c, e); L.push([p[0], p[1], r[0], r[1]]); }
+    function curve(cubics) {
+        var out = [], j, k;
+        for (j = 0; j < cubics.length; j++) { out.push([]); for (k = 0; k < 4; k++) out[j].push(map(cubics[j][k][0], cubics[j][k][1])); }
+        CV.push(out);
+    }
+    for (i = 0; i < tiles.length; i++) {
+        q = tiles[i]; x = q.sq[0]; y = q.sq[1]; z = q.sq[2]; d = q.d;
+        if (wantRect) {   // the cut between this square and the rest
+            if (d == 0) seg(x + z, y, x + z, y + z); else if (d == 1) seg(x, y + z, x + z, y + z);
+            else if (d == 2) seg(x, y, x, y + z); else seg(x, y, x + z, y);
+        }
+        if (d == 0) spiral.push(GM.quarter([x, y + z], [x + z, y], [x + z, y + z]));
+        else if (d == 1) spiral.push(GM.quarter([x, y], [x + z, y + z], [x, y + z]));
+        else if (d == 2) spiral.push(GM.quarter([x + z, y], [x, y + z], [x, y]));
+        else spiral.push(GM.quarter([x + z, y + z], [x, y], [x + z, y]));
+        if (wantCircles && (t == 'Golden circles' || i < 4)) curve(GM.circle(x + z / 2, y + z / 2, z / 2));
+    }
+    if (wantSpiral) curve(spiral);
+    if (t == 'Golden composite') {   // the two diagonals that cross at the spiral's eye
+        var r = tiles[tiles.length - 1].rest, eye = [r[0] + r[2] / 2, r[1] + r[3] / 2];
+        var rects = [[0, 0, P, 1], tiles[0].rest], j, best, bd, c, n, len, dist, sg;
+        for (j = 0; j < 2; j++) {
+            q = rects[j]; best = null; bd = 1e9;
+            for (c = 0; c < 2; c++) {   // pick whichever diagonal of this rect passes the eye
+                var A = [q[0], q[1] + (c ? q[3] : 0)], B = [q[0] + q[2], q[1] + (c ? 0 : q[3])];
+                n = [-(B[1] - A[1]), B[0] - A[0]]; len = Math.sqrt(n[0] * n[0] + n[1] * n[1]);
+                dist = Math.abs((eye[0] - A[0]) * n[0] + (eye[1] - A[1]) * n[1]) / len;
+                if (dist < bd) { bd = dist; best = [n[0] / len, n[1] / len, (A[0] * n[0] + A[1] * n[1]) / len]; }
+            }
+            sg = GM.clip(best[0], best[1], best[2], P, 1);
+            if (sg) seg(sg[0], sg[1], sg[2], sg[3]);
+        }
+    }
+};
+
+// Maps the PHI x 1 golden frame onto the W x H canvas: stretches to fill it (or keeps the
+// golden proportion, centred), turns upright on portrait canvases, and mirrors on request.
+GM.frameMap = function (s, W, H) {
+    var P = GM.PHI, land = W >= H, bw = W, bh = H, ox = 0, oy = 0, ar = land ? P : 1 / P;
+    if (s.keepRatio) {
+        if (W / H > ar) { bw = H * ar; ox = (W - bw) / 2; } else { bh = W / ar; oy = (H - bh) / 2; }
+    }
+    return function (u, v) {
+        var a = land ? u / P : v, b = land ? v : u / P;   // 0..1 across and down the target box
+        if (s.flipH) a = 1 - a;
+        if (s.flipV) b = 1 - b;
+        return [ox + a * bw, oy + b * bh];
+    };
+};
+
+// Point on a cubic at t, and a cubic turned into short straight segments (Photoshop has no curve stroke).
+GM.bez = function (c, t) {
+    var u = 1 - t, a = u * u * u, b = 3 * u * u * t, d = 3 * u * t * t, e = t * t * t;
+    return [a * c[0][0] + b * c[1][0] + d * c[2][0] + e * c[3][0], a * c[0][1] + b * c[1][1] + d * c[2][1] + e * c[3][1]];
+};
+GM.flatten = function (curves, steps) {
+    var segs = [], i, j, k, prev, p;
+    for (i = 0; i < curves.length; i++) for (j = 0; j < curves[i].length; j++) {
+        prev = curves[i][j][0];
+        for (k = 1; k <= steps; k++) { p = GM.bez(curves[i][j], k / steps); segs.push([prev[0], prev[1], p[0], p[1]]); prev = p; }
+    }
+    return segs;
+};
+
 GM.axoAngle = function (s) {
     if (s.type == 'Isometric (30 deg)') return 30;
     if (s.type == 'Dimetric 2:1 (pixel art)') return Math.atan(0.5) * 180 / Math.PI; // 26.565
     return s.angle;
 };
 
-// Returns { guides: [['v'|'h', pos]...], lines: [[x1,y1,x2,y2]...] } for settings s on a W x H canvas.
+// Returns { guides: [['v'|'h', pos]...], lines: [[x1,y1,x2,y2]...], curves: [[cubic...]...] }
+// for settings s on a W x H canvas. Everything is computed from W and H, so it always fills the canvas.
 GM.build = function (s, W, H) {
-    var g = [], L = [], t = s.type, e, i, x, y, seen = {};
+    var g = [], L = [], CV = [], t = s.type, e, i, x, y, seen = {};
+    if (!(W > 0 && H > 0)) throw new Error('The canvas has no size.');
     function vg(p) { if (!seen['v' + p]) { seen['v' + p] = 1; g.push(['v', p]); } }
     function hg(p) { if (!seen['h' + p]) { seen['h' + p] = 1; g.push(['h', p]); } }
     function needSize() { if (!(s.size >= 1)) throw new Error('Size must be at least 1.'); }
@@ -112,6 +252,29 @@ GM.build = function (s, W, H) {
         for (i = 0; i < e.length; i++) hg(e[i]);
         vg(s.margin); vg(W - s.margin);
     }
+    if (t == 'Hierarchical grid') {
+        e = GM.ratioEdges(W, s.colRatios, s.gutter, s.margin) || [s.margin, W - s.margin];
+        for (i = 0; i < e.length; i++) vg(e[i]);
+        e = GM.ratioEdges(H, s.rowRatios, s.gutter, s.margin) || [s.margin, H - s.margin];
+        for (i = 0; i < e.length; i++) hg(e[i]);
+    }
+    if (t == 'Rule of triangles') {   // one diagonal plus perpendiculars from the other two corners
+        var A = [0, 0], B = [W, H], P2 = [[W, 0], [0, H]], dd = W * W + H * H, k2, ft, fx = function (p) {
+            return [s.flipH ? W - p[0] : p[0], s.flipV ? H - p[1] : p[1]];
+        };
+        var a1 = fx(A), b1 = fx(B); L.push([a1[0], a1[1], b1[0], b1[1]]);
+        for (k2 = 0; k2 < 2; k2++) {
+            ft = ((P2[k2][0] - A[0]) * W + (P2[k2][1] - A[1]) * H) / dd;
+            a1 = fx(P2[k2]); b1 = fx([A[0] + ft * W, A[1] + ft * H]); L.push([a1[0], a1[1], b1[0], b1[1]]);
+        }
+    }
+    if (t == 'Radial grid') {   // concentric rings and spokes, centred and sized to fit the canvas
+        var rings = Math.round(s.rows), spokes = Math.round(s.cols), R = Math.min(W, H) / 2, cx = W / 2, cy = H / 2, an;
+        if (!(rings >= 1 && rings <= 200 && spokes >= 0 && spokes <= 720)) throw new Error('Use 1-200 rings and 0-720 spokes.');
+        for (i = 1; i <= rings; i++) CV.push(GM.circle(cx, cy, R * i / rings));
+        for (i = 0; i < spokes; i++) { an = -Math.PI / 2 + 2 * Math.PI * i / spokes; L.push([cx, cy, cx + R * Math.cos(an), cy + R * Math.sin(an)]); }
+    }
+    if (/^Golden (spiral|circles|composite)|^Fibonacci rectangles/.test(t)) GM.golden(t, s, GM.frameMap(s, W, H), L, CV);
     if (t == 'Manuscript (single column)') {
         e = GM.edges(W, 1, 0, s.margin); vg(e[0]); vg(e[1]);
         hg(s.margin); hg(H - s.margin);
@@ -149,7 +312,7 @@ GM.build = function (s, W, H) {
         if (s.verticals) GM.family(1, 0, s.size / (2 * tn), W, H, L);   // verticals pass through every crossing
     }
     for (i = 0; i < L.length; i++) if (!L[i]) { L.splice(i, 1); i--; }
-    return { guides: g, lines: L };
+    return { guides: g, lines: L, curves: CV };
 };
 
 /* ---------- isometric math ---------- */
@@ -233,8 +396,10 @@ GM.ps = {
         doc.selection.deselect();
         for (i = 0; i < segs.length; i++) {
             s = segs[i]; dx = s[2] - s[0]; dy = s[3] - s[1]; l = Math.sqrt(dx * dx + dy * dy);
+            if (l < 1e-6) continue;
             ox = -dy / l * h; oy = dx / l * h;
-            doc.selection.select([[s[0] + ox, s[1] + oy], [s[2] + ox, s[3] + oy], [s[2] - ox, s[3] - oy], [s[0] - ox, s[1] - oy]],
+            var ex = dx / l * h, ey = dy / l * h;   // overlap the ends so curve pieces join without gaps
+            doc.selection.select([[s[0] - ex + ox, s[1] - ey + oy], [s[2] + ex + ox, s[3] + ey + oy], [s[2] + ex - ox, s[3] + ey - oy], [s[0] - ex - ox, s[1] - ey - oy]],
                 SelectionType.EXTEND, 0, true);
         }
         doc.selection.fill(GM.ps.color(hex));
@@ -243,7 +408,7 @@ GM.ps = {
     render: function (s) {
         GM.ps.inPx(function () {
             var doc = app.activeDocument, W = doc.width.as('px'), H = doc.height.as('px');
-            var r = GM.build(s, W, H), segs = r.lines.slice(0), i, gd;
+            var r = GM.build(s, W, H), segs = r.lines.concat(GM.flatten(r.curves, 24)), i, gd;
             for (i = 0; i < r.guides.length; i++) {
                 gd = r.guides[i];
                 if (s.output == 'Guides') doc.guides.add(gd[0] == 'v' ? Direction.VERTICAL : Direction.HORIZONTAL, new UnitValue(gd[1], 'px'));
@@ -319,12 +484,30 @@ GM.ai = {
                 segs.push(g[0] == 'v' ? [g[1], 0, g[1], b.H] : [0, g[1], b.W, g[1]]);
             }
             var lay = doc.layers.add(); lay.name = 'Grid - ' + s.type;
+            function style(p) {
+                p.filled = false;
+                if (s.output == 'Guides') p.guides = true;   // Illustrator guides may be angled or curved: snap with Smart Guides
+                else { p.stroked = true; p.strokeWidth = s.lw; p.strokeColor = col; }
+            }
+            function pt(q) { return [b.l + q[0], b.t - q[1]]; }
             for (i = 0; i < segs.length; i++) {
                 p = lay.pathItems.add();
-                p.setEntirePath([[b.l + segs[i][0], b.t - segs[i][1]], [b.l + segs[i][2], b.t - segs[i][3]]]);
-                p.filled = false;
-                if (s.output == 'Guides') p.guides = true;   // Illustrator guides may be angled: snap with Smart Guides
-                else { p.stroked = true; p.strokeWidth = s.lw; p.strokeColor = col; }
+                p.setEntirePath([pt([segs[i][0], segs[i][1]]), pt([segs[i][2], segs[i][3]])]);
+                style(p);
+            }
+            for (i = 0; i < r.curves.length; i++) {   // real Bezier curves: spirals, circles
+                var cv = r.curves[i], n = cv.length, last = cv[n - 1][3];
+                var closed = Math.abs(last[0] - cv[0][0][0]) + Math.abs(last[1] - cv[0][0][1]) < 1e-6, j, pp;
+                p = lay.pathItems.add();
+                for (j = 0; j < (closed ? n : n + 1); j++) {
+                    pp = p.pathPoints.add();
+                    pp.anchor = pt(j < n ? cv[j][0] : last);
+                    pp.rightDirection = pt(j < n ? cv[j][1] : last);
+                    pp.leftDirection = pt(j > 0 ? cv[j - 1][2] : (closed ? cv[n - 1][2] : cv[0][0]));
+                    pp.pointType = PointType.SMOOTH;
+                }
+                p.closed = closed;
+                style(p);
             }
             if (s.output != 'Guides') lay.locked = true;
         } finally { app.coordinateSystem = cs; }
@@ -367,6 +550,80 @@ GM.ai = {
     }
 };
 
+// Checks and normalises settings coming from the dialog or the panel.
+GM.validate = function (o) {
+    var s = GM.merge(o), nums = ['cols', 'rows', 'gutter', 'margin', 'size', 'angle', 'lw'], i, k;
+    var ok = false;
+    for (i = 0; i < GM.TYPES.length; i++) if (GM.TYPES[i] == s.type) ok = true;
+    if (!ok) throw new Error('Unknown grid type: ' + s.type);
+    for (i = 0; i < nums.length; i++) {
+        k = nums[i]; s[k] = parseFloat(s[k]);
+        if (isNaN(s[k]) || s[k] < 0) throw new Error(k + ' must be a positive number.');
+    }
+    if (!(s.lw > 0)) throw new Error('Line width must be above 0.');
+    s.color = GM.cleanHex(s.color);
+    s.output = s.output == 'Lines' ? 'Lines' : 'Guides';
+    s.colRatios = String(s.colRatios); s.rowRatios = String(s.rowRatios);
+    s.verticals = !!s.verticals; s.keepRatio = !!s.keepRatio; s.flipH = !!s.flipH; s.flipV = !!s.flipV;
+    return s;
+};
+
+/* ---------- panel API: one entry point the CEP panel calls through evalScript ---------- */
+
+GM.docSize = function () {
+    if (!app.documents.length) return null;
+    if (GM.app() === GM.ps) {
+        var ru = app.preferences.rulerUnits; app.preferences.rulerUnits = Units.PIXELS;
+        try { return [app.activeDocument.width.as('px'), app.activeDocument.height.as('px')]; }
+        finally { app.preferences.rulerUnits = ru; }
+    }
+    var cs = app.coordinateSystem;
+    try { var b = GM.ai.board(app.activeDocument); return [b.W, b.H]; } finally { app.coordinateSystem = cs; }
+};
+
+// Removes the layers GridMaker drew (and, in Photoshop, all guides).
+GM.clear = function () {
+    if (!app.documents.length) throw new Error('Open a document first.');
+    var doc = app.activeDocument, i, n = 0;
+    if (GM.app() === GM.ps) {
+        GM.ps.inPx(function () {
+            while (doc.guides.length) { doc.guides[0].remove(); n++; }
+            for (i = doc.layers.length - 1; i >= 0; i--) if (/^Grid - /.test(doc.layers[i].name)) { doc.layers[i].remove(); n++; }
+        });
+    } else {
+        for (i = doc.layers.length - 1; i >= 0; i--) if (/^Grid - /.test(doc.layers[i].name)) {
+            doc.layers[i].locked = false; doc.layers[i].remove(); n++;
+        }
+    }
+    return n;
+};
+
+GM.api = function (req) {
+    try {
+        var A = GM.app(), c = req.cmd, user, out = null;
+        if (c == 'info') out = { app: A === GM.ps ? 'Photoshop' : 'Illustrator', unit: A === GM.ps ? 'px' : 'pt',
+                                 size: GM.docSize(), builtin: GM.BUILTIN, user: GM.loadPresets(),
+                                 styles: (function () { try { return EP.names(); } catch (e) { return []; } })() };
+        else if (c == 'render') A.render(GM.validate(req.s));
+        else if (c == 'project') A.project(req.plane, req.deg);
+        else if (c == 'box') A.box(req.b);
+        else if (c == 'clear') out = GM.clear();
+        else if (c == 'savePreset' || c == 'deletePreset') {
+            if (!req.name) throw new Error('Give the preset a name.');
+            if (GM.BUILTIN[req.name]) throw new Error('That name belongs to a built-in preset.');
+            user = GM.loadPresets();
+            if (c == 'savePreset') user[req.name] = GM.validate(req.s); else delete user[req.name];
+            GM.savePresets(user); out = user;
+        } else if (c == 'effect') {
+            if (typeof EP == 'undefined') throw new Error('EffectPresets.jsx is not loaded.');
+            if (!req.name) throw new Error('Pick or name a preset first.');
+            if (req.op == 'apply') EP.apply(req.name, req.add); else EP[req.op](req.name);
+            out = EP.names();
+        } else throw new Error('Unknown command ' + c);
+        return 'OK' + (out === null ? '' : out.toSource());
+    } catch (e) { return 'ERR' + e.message; }
+};
+
 /* ---------- dialog ---------- */
 
 GM.app = function () { return /photoshop/i.test(app.name) ? GM.ps : GM.ai; };
@@ -388,13 +645,16 @@ GM.ui = function () {
         var g = tg.add('group'); g.add('statictext', [0, 0, 150, 20], label);
         F[key] = g.add('edittext', [0, 0, 80, 22], '');
     }
-    num('Columns', 'cols'); num('Rows', 'rows'); num('Gutter', 'gutter'); num('Margin / top offset', 'margin');
+    num('Columns / spokes', 'cols'); num('Rows / rings', 'rows'); num('Column ratios', 'colRatios'); num('Row ratios', 'rowRatios');
+    num('Gutter', 'gutter'); num('Margin / top offset', 'margin');
     num('Size / step', 'size'); num('Angle (deg)', 'angle'); num('Line width', 'lw'); num('Line colour (hex)', 'color');
     var ro = tg.add('group'); ro.add('statictext', [0, 0, 150, 20], 'Output');
     var odd = ro.add('dropdownlist', undefined, ['Guides', 'Lines']);
-    var cbV = tg.add('checkbox', undefined, 'Vertical lines on axonometric grids');
-    tg.add('statictext', undefined, isPS ? 'Angled lines are always drawn on a layer (Photoshop guides are straight only).'
-                                         : 'Tip: turn on View > Smart Guides to snap to angled guides.');
+    var CB = {}, cbr = tg.add('group');
+    CB.verticals = cbr.add('checkbox', undefined, 'Verticals'); CB.keepRatio = cbr.add('checkbox', undefined, 'Keep golden ratio');
+    CB.flipH = cbr.add('checkbox', undefined, 'Flip H'); CB.flipV = cbr.add('checkbox', undefined, 'Flip V');
+    tg.add('statictext', undefined, isPS ? 'Angled and curved lines are always drawn on a layer (Photoshop guides are straight only).'
+                                         : 'Tip: turn on View > Smart Guides to snap to angled and curved guides.');
     var bGrid = tg.add('button', undefined, 'Create grid');
 
     function refreshPresets(sel) {
@@ -408,25 +668,20 @@ GM.ui = function () {
     function show(s) {
         for (var k in F) F[k].text = s[k];
         for (var i = 0; i < GM.TYPES.length; i++) if (GM.TYPES[i] == s.type) tdd.selection = i;
-        odd.selection = s.output == 'Lines' ? 1 : 0; cbV.value = !!s.verticals; enable();
+        odd.selection = s.output == 'Lines' ? 1 : 0;
+        for (var c in CB) CB[c].value = !!s[c];
+        enable();
     }
     function enable() {
-        var u = GM.USES[tdd.selection.text], k, i, on;
-        for (k in F) {
-            on = k == 'lw' || k == 'color';
-            for (i = 0; i < u.length; i++) if (u[i] == k) on = true;
-            F[k].enabled = on;
-        }
-        cbV.enabled = /axo|Iso|Dim/.test(tdd.selection.text);
+        var t = tdd.selection.text, k;
+        for (k in F) F[k].enabled = k == 'lw' || k == 'color' || GM.uses(t, k);
+        for (k in CB) CB[k].enabled = GM.uses(t, k);
     }
     function read() {
-        var s = { type: tdd.selection.text, output: odd.selection.text, verticals: cbV.value, color: GM.cleanHex(F.color.text) };
-        for (var k in F) if (k != 'color') {
-            s[k] = parseFloat(F[k].text);
-            if (isNaN(s[k]) || s[k] < 0) throw new Error(k + ' must be a positive number.');
-        }
-        if (!(s.lw > 0)) throw new Error('Line width must be above 0.');
-        return s;
+        var s = { type: tdd.selection.text, output: odd.selection.text }, k;
+        for (k in F) s[k] = F[k].text;
+        for (k in CB) s[k] = CB[k].value;
+        return GM.validate(s);
     }
     tdd.onChange = enable;
     pdd.onChange = function () {
