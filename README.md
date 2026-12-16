@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>One panel. Both apps. Twenty grids.</b><br>
+  <b>One panel. Both apps. Twenty-one grids.</b><br>
   Build any layout or golden grid that fits your canvas, draw isometric art on it, and copy any effect onto anything.
 </p>
 
@@ -38,7 +38,7 @@
 A dockable panel for **Photoshop and Illustrator** under **Window › Extensions › GridMaker**. It stays open while you work.
 
 - **Live preview** in the exact shape of your canvas or artboard. What you see is what gets drawn.
-- **20 grids** in four groups, each showing only the settings it uses.
+- **21 grids** in four groups, each showing only the settings it uses.
 - **Presets:** start from a built-in preset or save your own, in one click.
 - **Three tabs:** Grids, Isometric drawing and Effect presets.
 - **Clear grids** removes everything GridMaker drew.
@@ -95,7 +95,8 @@ Each grid can be created as **guides** or as a **lines layer**. Every picture be
   </tr>
   <tr>
     <td align="center"><img src="assets/grids/golden-composite.svg" alt="Golden composite"><br><b>Golden composite</b></td>
-    <td colspan="3"><sub>Golden grids stretch to fill the canvas by default. Tick <b>Keep golden ratio</b> for a true 1.618 frame, centred. Use <b>Flip</b> to put the spiral's eye where your subject is. On portrait canvases they turn upright automatically. In Illustrator the spirals and circles are real Bézier curves.</sub></td>
+    <td align="center"><img src="assets/grids/fibonacci-grid.svg" alt="Fibonacci grid"><br><b>Fibonacci grid</b><br><sub>Square unit, 1·2·3·5·8</sub></td>
+    <td colspan="2"><sub>Golden grids stretch to fill the canvas by default. Tick <b>Keep golden ratio</b> for a true 1.618 frame, centred. Use <b>Flip</b> to put the spiral's eye where your subject is. On portrait canvases they turn upright automatically. In Illustrator the spirals and circles are real Bézier curves.</sub></td>
   </tr>
 </table>
 

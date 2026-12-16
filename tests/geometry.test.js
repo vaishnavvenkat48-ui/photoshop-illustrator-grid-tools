@@ -80,4 +80,13 @@ for (const [cw, ch] of [[1000, 600], [600, 1000], [800, 800]]) for (const keepRa
   const d = [1000, 600], v = [t[1][2] - t[1][0], t[1][3] - t[1][1]];
   near(d[0] * v[0] + d[1] * v[1], 0, 'perpendicular');
 }
+{ // Fibonacci grid matches the reference sheet: 1549 x 2000, lines at 1,3,6,11 units across and 1,3,6,11,19 down
+  const r = GM.build(GM.merge({ type: 'Fibonacci grid', colRatios: '1,2,3,5,8' }), 1549, 2000), u = 1549 / 19;
+  const xs = r.guides.filter(g => g[0] == 'v').map(g => g[1]), ys = r.guides.filter(g => g[0] == 'h').map(g => g[1]);
+  [1, 3, 6, 11].forEach((k, i) => near(xs[i], k * u, 'fib x' + k));
+  [1, 3, 6, 11, 19].forEach((k, i) => near(ys[i], k * u, 'fib y' + k));
+  if (xs.length != 4 || ys.length != 5) throw new Error('fib line count ' + xs.length + ',' + ys.length);
+  const f = GM.build(GM.merge({ type: 'Fibonacci grid', flipH: true }), 1549, 2000);
+  near(f.guides[0][1], 1549 - u, 'fib flipH');
+}
 console.log('all math checks passed');

@@ -8,7 +8,7 @@ var GM = {};
 GM.GROUPS = [
     ['Layout', ['Column grid', 'Row grid', 'Modular grid', 'Hierarchical grid', 'Manuscript (single column)', 'Baseline grid', 'Square grid']],
     ['Composition', ['Rule of thirds', 'Golden ratio (phi grid)', 'Harmonic armature (diagonals)', 'Rule of triangles', 'Radial grid']],
-    ['Golden & abstract', ['Golden spiral', 'Golden spiral (curve only)', 'Fibonacci rectangles', 'Golden circles', 'Golden composite']],
+    ['Golden & abstract', ['Golden spiral', 'Golden spiral (curve only)', 'Fibonacci rectangles', 'Fibonacci grid', 'Golden circles', 'Golden composite']],
     ['Isometric', ['Isometric (30 deg)', 'Dimetric 2:1 (pixel art)', 'Custom axonometric']]
 ];
 GM.TYPES = [];
@@ -31,6 +31,7 @@ GM.USES = {
     'Radial grid': ['rows', 'cols'],
     'Golden spiral': GM.FLIP, 'Golden spiral (curve only)': GM.FLIP, 'Fibonacci rectangles': GM.FLIP,
     'Golden circles': GM.FLIP, 'Golden composite': GM.FLIP,
+    'Fibonacci grid': ['colRatios', 'flipH', 'flipV'],
     'Isometric (30 deg)': ['size', 'verticals'],
     'Dimetric 2:1 (pixel art)': ['size', 'verticals'],
     'Custom axonometric': ['size', 'angle', 'verticals']
@@ -38,7 +39,8 @@ GM.USES = {
 GM.LABELS = {   // field names that read differently per type
     'Radial grid': { rows: 'Rings', cols: 'Spokes' },
     'Baseline grid': { size: 'Line spacing', margin: 'Top offset' },
-    'Square grid': { size: 'Cell size' }
+    'Square grid': { size: 'Cell size' },
+    'Fibonacci grid': { colRatios: 'Sequence' }
 };
 
 GM.DEFAULTS = { type: 'Column grid', cols: 12, rows: 6, gutter: 20, margin: 40, size: 20, angle: 30,
@@ -48,6 +50,7 @@ GM.DEFAULTS = { type: 'Column grid', cols: 12, rows: 6, gutter: 20, margin: 40, 
 GM.BUILTIN = {
     '12-column web': { type: 'Column grid', cols: 12, gutter: 24, margin: 80 },
     '6 x 4 modular': { type: 'Modular grid', cols: 6, rows: 4, gutter: 20, margin: 40 },
+    'Fibonacci grid (square unit)': { type: 'Fibonacci grid', colRatios: '1,2,3,5,8', output: 'Lines', color: '333333', lw: 2 },
     'Fibonacci progression': { type: 'Hierarchical grid', colRatios: '1,2,3,5,8', rowRatios: '1,2,3,5,8', gutter: 0, margin: 0 },
     'Sidebar + content (hierarchical)': { type: 'Hierarchical grid', colRatios: '1,3', rowRatios: '1,6,1', gutter: 20, margin: 40 },
     'Baseline 8': { type: 'Baseline grid', size: 8, margin: 0 },
@@ -127,6 +130,30 @@ GM.ratioEdges = function (total, ratios, gutter, margin) {
     a = margin;
     for (i = 0; i < w.length; i++) { e.push(a, a + avail * w[i] / sum); a += avail * w[i] / sum + gutter; }
     return e;
+};
+
+// Fibonacci grid: one square unit sized so the sequence spans the short side, lines at the
+// running sums; on the long side the sequence keeps growing (a+b) until it leaves the canvas.
+GM.fibLines = function (W, H, seq) {
+    var r = String(seq).split(/[\s,;]+/), q = [], sum = 0, i, v;
+    for (i = 0; i < r.length; i++) if (r[i] !== '') {
+        v = parseFloat(r[i]);
+        if (!(v > 0)) throw new Error('Sequence must be positive numbers like 1,2,3,5,8.');
+        q.push(v); sum += v;
+    }
+    if (!q.length) throw new Error('Enter a sequence like 1,2,3,5,8.');
+    var u = Math.min(W, H) / sum;
+    function run(total) {
+        var out = [], a = 0, k = 0, s = q.slice(0);
+        while (true) {
+            if (k >= s.length) { if (s.length < 2) break; s.push(s[k - 1] + s[k - 2]); }
+            a += s[k++] * u;
+            if (a >= total - 0.5) break;   // the edge itself is not a line
+            out.push(a);
+        }
+        return out;
+    }
+    return { x: run(W), y: run(H), unit: u };
 };
 
 GM.PHI = (1 + Math.sqrt(5)) / 2;
@@ -257,6 +284,11 @@ GM.build = function (s, W, H) {
         for (i = 0; i < e.length; i++) vg(e[i]);
         e = GM.ratioEdges(H, s.rowRatios, s.gutter, s.margin) || [s.margin, H - s.margin];
         for (i = 0; i < e.length; i++) hg(e[i]);
+    }
+    if (t == 'Fibonacci grid') {
+        var fl = GM.fibLines(W, H, s.colRatios);
+        for (i = 0; i < fl.x.length; i++) vg(s.flipH ? W - fl.x[i] : fl.x[i]);
+        for (i = 0; i < fl.y.length; i++) hg(s.flipV ? H - fl.y[i] : fl.y[i]);
     }
     if (t == 'Rule of triangles') {   // one diagonal plus perpendiculars from the other two corners
         var A = [0, 0], B = [W, H], P2 = [[W, 0], [0, H]], dd = W * W + H * H, k2, ft, fx = function (p) {

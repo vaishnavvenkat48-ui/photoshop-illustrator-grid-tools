@@ -33,7 +33,8 @@ const specs = {
   'Isometric (30 deg)': { size: 22 }, 'Dimetric 2:1 (pixel art)': { size: 14 },
   'Custom axonometric': { size: 22, angle: 15 },
   'Hierarchical grid': { colRatios: '1,2,3,5,8', rowRatios: '1,2,3,5', gutter: 0, margin: 0 },
-  'Radial grid': { rows: 5, cols: 12 }
+  'Radial grid': { rows: 5, cols: 12 },
+  'Fibonacci grid': { colRatios: '1,2,3,5,8' }
 };
 const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const GALLERY_CSS = `<style>
@@ -112,12 +113,12 @@ for (const t of GM.TYPES) {
   fs.writeFileSync(path.join(out, 'banner.svg'),
 `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${BW} ${BH}" width="${BW}" height="${BH}">
 <style>
-.gl{stroke-dasharray:1;animation:gl 1.6s cubic-bezier(.5,0,.2,1) backwards}
-@keyframes gl{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.up{animation:up 1.1s cubic-bezier(.2,1.25,.35,1) backwards}
-@keyframes up{from{transform:translateY(90px);opacity:0}to{transform:none;opacity:1}}
+.gl{stroke-dasharray:1;animation:gl 10s cubic-bezier(.5,0,.2,1) infinite backwards}
+@keyframes gl{0%{stroke-dashoffset:1}16%,100%{stroke-dashoffset:0}}
+.up{animation:up 10s cubic-bezier(.2,1.25,.35,1) infinite backwards}
+@keyframes up{0%{transform:translateY(90px);opacity:0}11%,84%{transform:none;opacity:1}94%,100%{transform:translateY(-40px);opacity:0}}
 .bob{animation:bob 6s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
 .sweep{animation:sweep 7s ease-in-out infinite}
 @keyframes sweep{0%{transform:translateX(-500px)}100%{transform:translateX(1500px)}}
 .glow{animation:glow 5s ease-in-out infinite}
@@ -145,7 +146,7 @@ ${REDUCED}</style>
  <g class="t4" ${FONT} font-size="17" font-weight="600">
   <rect x="76" y="292" width="124" height="38" rx="19" fill="#31A8FF" fill-opacity="0.14" stroke="#31A8FF" stroke-opacity="0.5"/><text x="138" y="317" text-anchor="middle" fill="#7CC7FF">Photoshop</text>
   <rect x="212" y="292" width="124" height="38" rx="19" fill="#FF9A00" fill-opacity="0.14" stroke="#FF9A00" stroke-opacity="0.5"/><text x="274" y="317" text-anchor="middle" fill="#FFC266">Illustrator</text>
-  <rect x="348" y="292" width="112" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.18"/><text x="404" y="317" text-anchor="middle" fill="${TXT}">20 grids</text>
+  <rect x="348" y="292" width="112" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.18"/><text x="404" y="317" text-anchor="middle" fill="${TXT}">21 grids</text>
   <rect x="472" y="292" width="112" height="38" rx="19" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.18"/><text x="528" y="317" text-anchor="middle" fill="${TXT}">Live panel</text>
  </g>
 </g></svg>`);
