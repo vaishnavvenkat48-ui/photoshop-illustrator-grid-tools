@@ -124,11 +124,11 @@ for (const t of GM.TYPES) {
 <clipPath id="c"><rect width="${DW}" height="${DH}" rx="18"/></clipPath></defs>
 <g clip-path="url(#c)"><rect width="${DW}" height="${DH}" fill="${BG}"/>
 ${flat(90, 120, 'TOP', '#4C9BFF')}${flat(240, 120, 'LEFT', '#2BB5A0')}${flat(390, 120, 'RIGHT', '#FF8A3D')}
-<text x="320" y="300" text-anchor="middle" ${FONT} font-size="20" fill="${MUTED}">Draw it flat…</text>
+<text x="320" y="310" text-anchor="middle" ${FONT} font-size="30" fill="${MUTED}">Draw it flat…</text>
 <line x1="560" y1="180" x2="700" y2="180" stroke="${MUTED}" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ar)"/>
-<text x="630" y="160" text-anchor="middle" ${FONT} font-size="16" font-weight="600" fill="${TXT}">Top · Left · Right</text>
+<text x="630" y="150" text-anchor="middle" ${FONT} font-size="24" font-weight="600" fill="${TXT}">Top · Left · Right</text>
 ${cube}
-<text x="930" y="365" text-anchor="middle" ${FONT} font-size="20" fill="${MUTED}">…one click puts it on the cube</text>
+<text x="930" y="368" text-anchor="middle" ${FONT} font-size="30" fill="${MUTED}">…one click puts it on the cube</text>
 </g></svg>`);
 }
 
@@ -144,10 +144,10 @@ ${cube}
     '<path d="M60 108 C-30 50 20 -20 60 25 C100 -20 150 50 60 108z" fill="FILL" STROKE/>'
   ];
   let s = styled(110, 90, shapes[0]);
-  s += `<text x="170" y="262" text-anchor="middle" ${FONT} font-size="18" fill="${MUTED}">Save once</text>`;
+  s += `<text x="170" y="272" text-anchor="middle" ${FONT} font-size="30" fill="${MUTED}">Save once</text>`;
   s += `<line x1="300" y1="150" x2="420" y2="150" stroke="${MUTED}" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#ar)"/>`;
   [1, 2, 3].forEach((i, k) => s += styled(480 + k * 170, 90, shapes[i]));
-  s += `<text x="735" y="262" text-anchor="middle" ${FONT} font-size="18" fill="${MUTED}">Apply to any selection</text>`;
+  s += `<text x="735" y="272" text-anchor="middle" ${FONT} font-size="30" fill="${MUTED}">Apply to any selection</text>`;
   fs.writeFileSync(path.join(out, 'presets.svg'),
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${EW} ${EH}" width="${EW}" height="${EH}">
 <defs>
