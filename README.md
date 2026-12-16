@@ -1,78 +1,122 @@
-# GridMaker + Effect Presets for Photoshop & Illustrator
+<p align="center">
+  <img src="assets/banner.svg" alt="GridMaker: layout grids, isometric drawing and effect presets for Photoshop and Illustrator" width="100%">
+</p>
 
-Two scripts. Each file runs in **both** Photoshop and Illustrator and detects which app it is in.
+<p align="center">
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/vaishnavvenkat48-ui/photoshop-illustrator-grid-tools?style=flat-square&color=4C9BFF&label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Photoshop-CC%202020%2B-31A8FF?style=flat-square&logo=adobephotoshop&logoColor=white" alt="Photoshop CC 2020+">
+  <img src="https://img.shields.io/badge/Illustrator-CC%202020%2B-FF9A00?style=flat-square&logo=adobeillustrator&logoColor=white" alt="Illustrator CC 2020+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2BB5A0?style=flat-square" alt="MIT license"></a>
+</p>
 
-| File | What it does |
+<p align="center">
+  <b>Two scripts. Both apps. No install wizard.</b><br>
+  Build any layout grid in one click, draw isometric art on it, and copy any effect onto anything.
+</p>
+
+<p align="center">
+  <a href="../../releases/latest"><b>⬇ Download</b></a> &nbsp;·&nbsp;
+  <a href="#-the-grids">Grids</a> &nbsp;·&nbsp;
+  <a href="#-isometric-drawing">Isometric</a> &nbsp;·&nbsp;
+  <a href="#-effect-presets">Effect presets</a> &nbsp;·&nbsp;
+  <a href="#-install">Install</a>
+</p>
+
+---
+
+## ▦ The grids
+
+`GridMaker.jsx` builds 12 grid systems on the active canvas, as **guides** or as a **lines layer**. Every picture below was drawn by the script's own geometry code.
+
+<table>
+  <tr>
+    <td width="33%" align="center"><img src="assets/grids/column-grid.svg" alt="Column grid"><br><b>Column</b><br><sub>Web, magazines, posters</sub></td>
+    <td width="33%" align="center"><img src="assets/grids/row-grid.svg" alt="Row grid"><br><b>Row</b><br><sub>Bands, slides, timelines</sub></td>
+    <td width="33%" align="center"><img src="assets/grids/modular-grid.svg" alt="Modular grid"><br><b>Modular</b><br><sub>Dashboards, catalogues</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/grids/manuscript.svg" alt="Manuscript grid"><br><b>Manuscript</b><br><sub>Books, long-form text</sub></td>
+    <td align="center"><img src="assets/grids/baseline-grid.svg" alt="Baseline grid"><br><b>Baseline</b><br><sub>Typographic rhythm</sub></td>
+    <td align="center"><img src="assets/grids/square-grid.svg" alt="Square grid"><br><b>Square</b><br><sub>8-pt UI, icons, pixels</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/grids/rule-of-thirds.svg" alt="Rule of thirds"><br><b>Rule of thirds</b><br><sub>Photo composition</sub></td>
+    <td align="center"><img src="assets/grids/golden-ratio.svg" alt="Golden ratio grid"><br><b>Golden ratio</b><br><sub>0.382 / 0.618 split</sub></td>
+    <td align="center"><img src="assets/grids/harmonic-armature.svg" alt="Harmonic armature"><br><b>Harmonic armature</b><br><sub>Dynamic diagonals</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="assets/grids/isometric.svg" alt="Isometric grid"><br><b>Isometric 30°</b><br><sub>Isometric illustration</sub></td>
+    <td align="center"><img src="assets/grids/dimetric-2-1.svg" alt="Dimetric 2:1 grid"><br><b>Dimetric 2:1</b><br><sub>Pixel-art tiles</sub></td>
+    <td align="center"><img src="assets/grids/custom-axonometric.svg" alt="Custom axonometric grid"><br><b>Custom axonometric</b><br><sub>Any angle you like</sub></td>
+  </tr>
+</table>
+
+- **💾 Saved presets:** keep any setup under a name and reuse it in every document. Seven ready-made presets are built in, among them *12-column web*, *Baseline 8*, *Isometric 20* and *Pixel art 2:1*.
+- **🧲 Snap-ready guides:** Illustrator gets real guides even for angled grids; turn on Smart Guides to snap to their crossings. Photoshop guides can only be straight, so angled grids are drawn as lines on their own layer.
+- **↩ One undo:** each grid is a single History step in Photoshop.
+
+## ◆ Isometric drawing
+
+<p align="center"><img src="assets/isometric.svg" alt="Flat artwork projected onto the top, left and right faces of an isometric cube" width="100%"></p>
+
+The **Isometric drawing** tab of `GridMaker.jsx` has two tools:
+
+| Tool | What it does |
 |---|---|
-| `GridMaker.jsx` | 12 grid types, saved grid presets, isometric drawing tools |
-| `EffectPresets.jsx` | Save a layer's or object's effects as a named preset, then apply them to any number of other layers or objects |
+| **Top · Left · Right** | Lays flat, front-view artwork onto that face of a cube: windows, logos, text, textures. In Illustrator it works on the selection, and several objects keep their spacing. In Photoshop it works on the active layer, which becomes a Smart Object first so you lose no quality and can still edit it. |
+| **Draw box** | Draws a box from width × depth × height with ready-made shading: light top, base-colour left, dark right. Use it as a building block for isometric scenes. |
 
-## Install (once)
+Both tools work in **Isometric 30°** or **Dimetric 2:1**, so they line up with the matching grid.
 
-Download `GridMaker.jsx` and `EffectPresets.jsx` from the [latest release](../../releases/latest). Copy them into each app's Scripts folder, then restart the app. If the app is installed under `C:\Program Files`, you need administrator rights to copy there.
+## ✦ Effect presets
 
-| App | Scripts folder (Windows) | Scripts folder (macOS) |
+<p align="center"><img src="assets/presets.svg" alt="One styled shape's look applied to a circle, a triangle and a heart" width="100%"></p>
+
+`EffectPresets.jsx` copies a look onto as many layers or objects as you like:
+
+1. Select **one** layer or object that already has the look.
+2. **Save selection as preset…** and give it a name.
+3. Select any number of other layers or objects, pick the preset and choose **Apply to selection**.
+
+| | Photoshop | Illustrator |
 |---|---|---|
-| Photoshop | `<install folder>\Presets\Scripts` | `/Applications/Adobe Photoshop <version>/Presets/Scripts` |
-| Illustrator | `<install folder>\Presets\<locale, e.g. en_US>\Scripts` | `/Applications/Adobe Illustrator <version>/Presets.localized/<locale>/Scripts` |
+| What it saves | Layer effects and blending options | Fills, strokes and live effects (the Appearance panel) |
+| Where it lives | Layer Styles: in the Styles panel, works in every document | Graphic Styles in the current document (share them with *Save Graphic Style Library…*) |
+| Extra | Applies to every selected layer at once | **Add on top** layers the look over the existing one instead of replacing it |
 
-Requires Photoshop or Illustrator CC 2020 or newer. Tested with Photoshop 2026 and Illustrator 2024.
+## ⬇ Install
 
-They then appear under **File > Scripts**. To try them without installing, use **File > Scripts > Browse…** (Photoshop) or **File > Scripts > Other Script…** (Illustrator).
+1. Download `GridMaker.jsx` and `EffectPresets.jsx` from the **[latest release](../../releases/latest)**.
+2. Copy both files into each app's Scripts folder:
 
-**Keyboard shortcut:**
-- **Photoshop:** Edit > Keyboard Shortcuts > Application Menus > File > Scripts.
-- **Illustrator:** record an Action and use *Insert Menu Item* to add the script, then give the Action an F-key.
+   | App | Windows | macOS |
+   |---|---|---|
+   | Photoshop | `<install folder>\Presets\Scripts` | `/Applications/Adobe Photoshop <version>/Presets/Scripts` |
+   | Illustrator | `<install folder>\Presets\<locale>\Scripts` | `/Applications/Adobe Illustrator <version>/Presets.localized/<locale>/Scripts` |
 
-## GridMaker: grid types
+3. Restart the app and open the scripts from **File › Scripts**.
 
-Units are pixels in Photoshop and points in Illustrator.
+> [!TIP]
+> To try a script without installing it, use **File › Scripts › Browse…** in Photoshop or **Other Script…** in Illustrator.
+>
+> To run one from a shortcut:
+> - **Photoshop:** *Edit › Keyboard Shortcuts › File › Scripts*.
+> - **Illustrator:** record an Action, use *Insert Menu Item* to add the script, then give the Action an F-key.
 
-| Grid | Use it for | Settings |
-|---|---|---|
-| Column grid | Web, magazines, posters | columns, gutter, margin |
-| Row grid | Horizontal bands, slides | rows, gutter, margin |
-| Modular grid | Dashboards, catalogues, complex layouts | columns, rows, gutter, margin |
-| Manuscript (single column) | Books, long text, ebooks | margin |
-| Baseline grid | Lining up lines of text | line spacing, top offset |
-| Square grid | UI 8-pt systems, icons, pixel layouts | cell size |
-| Rule of thirds | Photo and poster composition | none |
-| Golden ratio (phi grid) | Classic composition (0.382 / 0.618) | none |
-| Harmonic armature | Dynamic diagonal composition | none |
-| Isometric (30°) | Isometric illustration | vertical step |
-| Dimetric 2:1 | Pixel-art isometric (step 16 gives 32×16 tiles) | vertical step |
-| Custom axonometric | Any other angle | step, angle |
+> [!NOTE]
+> These are ExtendScript scripts rather than CEP/UXP panels, which is why installing is just copying two files. The dialog closes after each action; run the script again (or use your shortcut) for the next one. If the app is under `C:\Program Files`, you need administrator rights to copy there.
 
-- **Output: Guides.** Snappable guides. In Illustrator even angled lines become real guides; turn on View > Smart Guides to snap to their crossings. Photoshop guides can only be straight, so angled grids are always drawn as lines.
-- **Output: Lines.** Draws the grid on its own layer ("Grid – …"). In Illustrator that layer is locked.
-- **Presets:** *Save as…* stores your current settings, so you can pick them again in any document. They are kept in `%APPDATA%\GridMaker\presets.txt`. Seven ready-made presets are built in.
+## 🛠 For contributors
 
-## GridMaker: isometric drawing (Isometric drawing tab)
+```text
+GridMaker.jsx                  grids, presets, isometric tools (Photoshop + Illustrator)
+EffectPresets.jsx              effect presets (Photoshop + Illustrator)
+tests/geometry.test.js         node tests/geometry.test.js: checks the grid and projection math
+tools/make-readme-art.js       node tools/make-readme-art.js: redraws every image in assets/
+```
 
-1. Choose **Isometric 30°** or **Dimetric 2:1** so it matches your grid.
-2. **Top / Left / Right** lays flat, front-view artwork onto that face of a cube. Draw a window, a logo or text flat, then project it onto a wall.
-   - **Illustrator:** works on the selection, and several objects keep their spacing.
-   - **Photoshop:** works on the active layer. The layer is turned into a Smart Object first, so quality is kept and you can still edit the content.
-3. **Draw box:** enter width, depth, height and a colour. It draws a cube or box with a light top face, a base-colour left face and a dark right face. Use it as a building block for isometric scenes.
-
-## EffectPresets: put the same effect on other things
-
-1. Select **one** layer or object that already has the look:
-   - **Photoshop:** drop shadow, stroke, gradient overlay and other layer effects, plus blending options.
-   - **Illustrator:** fills, strokes and live effects from the Appearance panel.
-2. Run **EffectPresets** and choose **Save selection as preset…**.
-3. Select any number of other layers or objects, run it again, pick the preset and choose **Apply to selection**.
-   - **Illustrator only:** the *Add on top* option layers the preset over the object's existing look instead of replacing it.
-
-Where the presets live:
-- **Photoshop:** presets are Layer Styles. They also appear in the Styles panel and work in every document.
-- **Illustrator:** presets are Graphic Styles stored in the current document. To use them in other files, use the Graphic Styles panel menu > *Save Graphic Style Library…*.
-
-## Notes
-
-- These are ExtendScript scripts, not CEP or UXP panels. A panel would need a signed package or debug-mode registry changes, while scripts install by copying two files. The trade-off is that the dialog closes after each action, so run the script again, or use a shortcut, for the next step.
-- Everything can be undone. Photoshop grid and isometric actions are one History step each.
+The geometry in `GridMaker.jsx` uses no Adobe calls, so the tests and the README artwork both run on plain Node.js.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+[MIT](LICENSE). Use it, change it, ship it.
